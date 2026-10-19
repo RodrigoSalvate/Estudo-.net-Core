@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="docker-compose.yml" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Palco.Domain.Tests/Palco.Domain.Tests.csproj" />
+  </Folder>
+  <Project Path="src/Palco.Api/Palco.Api.csproj" />
+  <Project Path="src/Palco.Application/Palco.Application.csproj" />
+  <Project Path="src/Palco.Domain/Palco.Domain.csproj" />
+  <Project Path="src/Palco.Infrastructure/Palco.Infrastructure.csproj" />
+</Solution>

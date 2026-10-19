@@ -1,0 +1,949 @@
+<title>Palco · Curso Backend C#</title>
+<meta name="description" content="Currículo completo de backend C# (.NET 10 / C# 14) — arquitetura, performance e segurança — construído sobre a plataforma fictícia de ingressos Palco, com teoria aprofundada e links de referência.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  :root{
+    --bg:#f1ece3; --surface:#faf7f1; --surface-2:#e9e2d5; --sunk:#efe8dc;
+    --ink:#1c1622; --ink-soft:#4c4453; --ink-mute:#807687;
+    --line:#ddd4c6; --line-soft:#e7e0d3;
+    --accent:#b5670c; --accent-bright:#c8781c; --accent-fill:#f6e6cf;
+    --curtain:#8a2846; --good:#2c7a56; --good-fill:#dcefe4;
+    --code-bg:#f3ede2; --code-ink:#5a3a12;
+    --shadow:0 1px 2px rgba(28,22,34,.05), 0 8px 26px -14px rgba(28,22,34,.22);
+    color-scheme:light;
+  }
+  :root:not([data-theme="light"]){
+    @media (prefers-color-scheme:dark){
+      --bg:#15111b; --surface:#1e1826; --surface-2:#281f31; --sunk:#191320;
+      --ink:#f3ecf2; --ink-soft:#c6bccf; --ink-mute:#8c8298;
+      --line:#33293f; --line-soft:#2a2233;
+      --accent:#e6a03e; --accent-bright:#f0ad4e; --accent-fill:#37291a;
+      --curtain:#d1567a; --good:#57b98a; --good-fill:#1c2c25;
+      --code-bg:#191320; --code-ink:#e6c79a;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px -16px rgba(0,0,0,.6);
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15111b; --surface:#1e1826; --surface-2:#281f31; --sunk:#191320;
+    --ink:#f3ecf2; --ink-soft:#c6bccf; --ink-mute:#8c8298;
+    --line:#33293f; --line-soft:#2a2233;
+    --accent:#e6a03e; --accent-bright:#f0ad4e; --accent-fill:#37291a;
+    --curtain:#d1567a; --good:#57b98a; --good-fill:#1c2c25;
+    --code-bg:#191320; --code-ink:#e6c79a;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px -16px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1000px; margin:0 auto; padding:0 24px}
+  a{color:var(--accent); text-decoration-thickness:1px; text-underline-offset:2px}
+
+  code{
+    font-family:"JetBrains Mono",monospace; font-size:.86em;
+    background:var(--code-bg); color:var(--code-ink);
+    padding:.1em .38em; border-radius:5px; border:1px solid var(--line-soft);
+  }
+  pre{
+    background:var(--code-bg); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; margin:14px 0;
+  }
+  pre code{background:none; border:none; padding:0; color:var(--ink); font-size:.8rem; line-height:1.6}
+
+  .eyebrow{
+    font-family:"JetBrains Mono",monospace; font-size:.72rem; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--ink-mute);
+  }
+
+  /* ---------- Marquee / hero ---------- */
+  .marquee{
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(120% 90% at 82% -10%, color-mix(in srgb,var(--accent) 16%, transparent), transparent 55%),
+      var(--surface);
+  }
+  .marquee .wrap{padding-top:46px; padding-bottom:38px}
+  .toprow{display:flex; justify-content:space-between; align-items:center; gap:16px}
+  .brand-mono{font-family:"JetBrains Mono",monospace; font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-mute)}
+  h1{
+    font-family:"Archivo",sans-serif; font-weight:900; font-stretch:125%;
+    font-size:clamp(3.1rem,11vw,6.2rem); line-height:.9; letter-spacing:-.02em;
+    margin:.28em 0 .1em; text-wrap:balance; text-transform:uppercase;
+  }
+  h1 .lights{color:var(--accent)}
+  .lede{font-size:clamp(1.02rem,2.4vw,1.22rem); color:var(--ink-soft); max-width:60ch; margin:.2em 0 0}
+  .tech-line{
+    font-family:"JetBrains Mono",monospace; font-size:.78rem; color:var(--ink-mute);
+    margin-top:14px; display:flex; flex-wrap:wrap; gap:8px 18px;
+  }
+  .tech-line b{color:var(--ink-soft); font-weight:500}
+
+  .pillars{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:26px}
+  .pillar{border:1px solid var(--line); border-radius:12px; background:var(--bg); padding:14px 16px}
+  .pillar .k{font-family:"JetBrains Mono",monospace; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
+  .pillar .t{font-family:"Archivo",sans-serif; font-weight:700; font-size:1.05rem; margin-top:2px}
+  .pillar p{margin:.35em 0 0; font-size:.86rem; color:var(--ink-mute); line-height:1.45}
+
+  /* ---------- Progress ---------- */
+  .progress-bar{
+    position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 88%, transparent);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+  }
+  .progress-bar .wrap{display:flex; align-items:center; gap:16px; padding-top:12px; padding-bottom:12px; flex-wrap:wrap}
+  .track{flex:1; min-width:120px; height:8px; background:var(--sunk); border-radius:99px; overflow:hidden; border:1px solid var(--line-soft)}
+  .fill{height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent-bright)); border-radius:99px; transition:width .45s cubic-bezier(.22,1,.36,1)}
+  .pct{font-family:"JetBrains Mono",monospace; font-size:.82rem; font-weight:700; color:var(--ink); min-width:9.5ch; text-align:right}
+  @media (prefers-reduced-motion:reduce){.fill{transition:none} .chev{transition:none}}
+
+  .btn{
+    font-family:"JetBrains Mono",monospace; font-size:.72rem; letter-spacing:.06em;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink-soft);
+    border-radius:8px; padding:7px 12px; cursor:pointer;
+  }
+  .btn:hover{border-color:var(--accent); color:var(--ink)}
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+  /* ---------- How it works ---------- */
+  .how{padding:34px 0 6px}
+  .how h2, .act-head h2{font-family:"Archivo",sans-serif; font-weight:800; letter-spacing:-.01em}
+  .how-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px}
+  .step{border-left:3px solid var(--accent); padding:2px 0 2px 14px}
+  .step .n{font-family:"JetBrains Mono",monospace; color:var(--accent); font-size:.8rem; font-weight:700}
+  .step .t{font-family:"Archivo",sans-serif; font-weight:700; font-size:1rem; margin-top:1px}
+  .step p{margin:.25em 0 0; font-size:.88rem; color:var(--ink-mute)}
+
+  .controls{display:flex; justify-content:flex-end; margin:22px 0 -4px}
+
+  /* ---------- Acts ---------- */
+  .act-head{margin:52px 0 6px; padding-bottom:10px; border-bottom:2px solid var(--ink)}
+  .act-head .eyebrow{color:var(--curtain)}
+  .act-head h2{font-size:clamp(1.4rem,4vw,1.9rem); margin:.15em 0 0}
+  .act-head p{margin:.3em 0 0; color:var(--ink-mute); font-size:.92rem; max-width:70ch}
+
+  /* ---------- Module ---------- */
+  .acts{display:flex; flex-direction:column; gap:14px; margin-top:16px}
+  .mod{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .mod::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:transparent}
+  .mod.signature::before{background:var(--accent)}
+  .mod-head{display:grid; grid-template-columns:64px 1fr auto; gap:18px; align-items:center; padding:18px 22px}
+  .code{
+    font-family:"JetBrains Mono",monospace; font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center; height:44px; width:52px;
+    border:1px solid var(--line); border-radius:10px; background:var(--sunk); color:var(--ink-soft);
+  }
+  .mod.done .code{background:var(--good); border-color:var(--good); color:#fff}
+  .head-main{
+    all:unset; cursor:pointer; display:flex; align-items:center; gap:12px; width:100%;
+  }
+  .head-main:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:6px}
+  .head-text{flex:1}
+  .mod h3{font-family:"Archivo",sans-serif; font-weight:800; font-size:1.24rem; margin:0; letter-spacing:-.01em; text-wrap:balance; color:var(--ink)}
+  .badge{
+    display:inline-block; margin-left:8px; vertical-align:middle;
+    font-family:"JetBrains Mono",monospace; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--accent); background:var(--accent-fill); border:1px solid color-mix(in srgb,var(--accent) 35%, transparent);
+    padding:2px 7px; border-radius:99px; font-weight:700;
+  }
+  .sub{color:var(--ink-mute); font-size:.9rem; margin:.3em 0 0}
+  .chev{color:var(--ink-mute); font-size:1.1rem; transition:transform .22s ease; flex-shrink:0}
+  .mod.open .chev{transform:rotate(180deg)}
+
+  .mod-body{padding:2px 22px 22px 22px; border-top:1px solid var(--line-soft); margin-top:-2px}
+  .mod-body[hidden]{display:none}
+
+  .rows{display:flex; flex-direction:column; gap:9px; margin:16px 0}
+  .row{display:grid; grid-template-columns:110px 1fr; gap:12px; font-size:.9rem; align-items:baseline}
+  .row .lbl{font-family:"JetBrains Mono",monospace; font-size:.64rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-mute); padding-top:2px}
+  .row.theory .lbl{color:var(--curtain)}
+  .row .val{color:var(--ink-soft)}
+  .row .val strong{color:var(--ink); font-weight:600}
+
+  .deep{border-top:1px dashed var(--line); margin-top:6px; padding-top:16px}
+  .deep h4{font-family:"Archivo",sans-serif; font-weight:700; font-size:.95rem; margin:18px 0 6px; color:var(--ink)}
+  .deep h4:first-child{margin-top:0}
+  .deep p{font-size:.92rem; color:var(--ink-soft); margin:.5em 0}
+  .deep ul{margin:.4em 0; padding-left:1.2em}
+  .deep li{font-size:.9rem; color:var(--ink-soft); margin:.3em 0}
+  .deep table{width:100%; border-collapse:collapse; margin:12px 0; font-size:.85rem}
+  .deep th,.deep td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line-soft); vertical-align:top}
+  .deep th{font-family:"JetBrains Mono",monospace; font-size:.64rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-mute); font-weight:600}
+  .deep td strong{color:var(--ink)}
+
+  .trap{
+    border-left:3px solid var(--curtain); background:color-mix(in srgb,var(--curtain) 8%, transparent);
+    border-radius:0 8px 8px 0; padding:10px 14px; margin:14px 0; font-size:.9rem; color:var(--ink-soft);
+  }
+  .trap b{color:var(--curtain)}
+
+  .links{list-style:none; padding:0; margin:8px 0 0; display:grid; gap:2px}
+  .links a{display:inline-flex; gap:8px; align-items:baseline; font-size:.88rem; padding:4px 0; color:var(--ink-soft); text-decoration:none}
+  .links a::before{content:"↗"; color:var(--accent); font-size:.8em}
+  .links a:hover{color:var(--accent); text-decoration:underline}
+  .links .host{font-family:"JetBrains Mono",monospace; font-size:.66rem; color:var(--ink-mute); margin-left:4px}
+
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:16px}
+  .tag{font-family:"JetBrains Mono",monospace; font-size:.66rem; color:var(--ink-mute); background:var(--sunk); border:1px solid var(--line-soft); border-radius:6px; padding:3px 8px}
+
+  /* checkbox */
+  .check{display:flex; flex-direction:column; align-items:center; gap:6px}
+  .check input{position:absolute; opacity:0; width:1px; height:1px}
+  .check label{
+    cursor:pointer; height:30px; width:30px; border-radius:9px; border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center; background:var(--bg);
+    transition:all .15s; color:transparent; font-size:1rem;
+  }
+  .check label:hover{border-color:var(--accent)}
+  .check input:checked + label{background:var(--good); border-color:var(--good); color:#fff}
+  .check input:focus-visible + label{outline:2px solid var(--accent); outline-offset:2px}
+  .check .cap{font-family:"JetBrains Mono",monospace; font-size:.56rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-mute); text-align:center; max-width:60px; line-height:1.2}
+
+  /* finale */
+  .finale{
+    margin-top:16px; border:2px solid var(--curtain); border-radius:16px; overflow:hidden;
+    background:radial-gradient(120% 120% at 100% 0%, color-mix(in srgb,var(--curtain) 14%, transparent), transparent 60%), var(--surface);
+  }
+  .finale .inner{display:grid; grid-template-columns:1fr auto; gap:18px; align-items:center; padding:24px 26px}
+  .finale.done .inner{opacity:.85}
+  .finale .eyebrow{color:var(--curtain)}
+  .finale h3{font-family:"Archivo",sans-serif; font-weight:900; font-size:1.6rem; margin:.15em 0 .2em; letter-spacing:-.01em}
+  .finale p{margin:0 0 10px; color:var(--ink-soft); font-size:.94rem; max-width:62ch}
+
+  footer{margin:56px 0 40px; padding-top:22px; border-top:1px solid var(--line); color:var(--ink-mute); font-size:.82rem}
+  footer .src{font-family:"JetBrains Mono",monospace; font-size:.72rem; margin-top:8px; line-height:1.9}
+  footer a{color:var(--ink-soft)}
+
+  @media (max-width:720px){
+    .pillars,.how-grid{grid-template-columns:1fr}
+    .mod-head{grid-template-columns:48px 1fr auto; gap:12px}
+    .finale .inner{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr}
+    .row .lbl{padding-top:0}
+  }
+</style>
+
+<div class="marquee">
+  <div class="wrap">
+    <div class="toprow">
+      <span class="brand-mono">Programa de Estudos · Backend C#</span>
+      <button class="btn" id="theme" aria-label="Alternar tema">◐ Tema</button>
+    </div>
+    <h1>Pal<span class="lights">co</span></h1>
+    <p class="lede">Um curso projeto-guiado para dominar a <b>teoria</b> e a <b>prática</b> de backend em C#, construindo uma plataforma de venda de ingressos do zero — o domínio que força, de forma natural, os três problemas difíceis do backend moderno.</p>
+    <div class="tech-line">
+      <span><b>Runtime:</b> .NET 10 (LTS)</span>
+      <span><b>Linguagem:</b> C# 14</span>
+      <span><b>API:</b> ASP.NET Core · Minimal APIs</span>
+      <span><b>Dados:</b> EF Core 10 · PostgreSQL</span>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><div class="k">Pilar 01</div><div class="t">Arquitetura</div><p>Clean Architecture, DDD tático, fronteiras de contexto e inversão de dependência de verdade.</p></div>
+      <div class="pillar"><div class="k">Pilar 02</div><div class="t">Performance</div><p>Async correto, cache, alocações, concorrência sob pico e medição antes de otimizar.</p></div>
+      <div class="pillar"><div class="k">Pilar 03</div><div class="t">Segurança</div><p>AuthN/AuthZ, OWASP aplicado, idempotência de cobrança e proteção de dados pessoais.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="progress-bar">
+  <div class="wrap">
+    <span class="eyebrow">Progresso</span>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <span class="pct" id="pct">0 / 13</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="how">
+    <span class="eyebrow">Como cada módulo funciona</span>
+    <h2>Teoria → Prática → Discussão</h2>
+    <div class="how-grid">
+      <div class="step"><span class="n">01</span><div class="t">📖 Teoria</div><p>Abra o módulo para ler a teoria em profundidade, exemplos e a seção "Aprofunde" com links oficiais.</p></div>
+      <div class="step"><span class="n">02</span><div class="t">⌨️ Você implementa</div><p>A tarefa prática no Palco. Você escreve o código na mesma pasta do curso.</p></div>
+      <div class="step"><span class="n">03</span><div class="t">💬 Discutimos</div><p>Code review socrático: alternativas, trade-offs e onde a teoria bate com a prática.</p></div>
+    </div>
+  </section>
+
+  <div class="controls"><button class="btn" id="toggle-all">⤢ Expandir tudo</button></div>
+
+  <!-- ATO I -->
+  <div class="act-head">
+    <span class="eyebrow">Ato I</span>
+    <h2>Fundamentos</h2>
+    <p>A base conceitual e estrutural. Terminamos o Ato I com um domínio bem modelado, uma API limpa e casos de uso separados de leitura e escrita.</p>
+  </div>
+
+  <div class="acts">
+
+    <!-- ============ M00 ============ -->
+    <article class="mod" data-id="m00">
+      <div class="mod-head">
+        <div class="code">M00</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Baseline &amp; C# moderno</h3><p class="sub">Ponto de partida e o que realmente mudou na linguagem.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m00"><label for="c-m00" aria-label="Concluir M00">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val">C# 14 (<code>field</code>, extension members, <code>?.=</code>), <strong>record vs class vs struct</strong>, <code>required</code>/<code>init</code>, primary constructors, nullable como contrato.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Solution em 4 camadas, <code>docker-compose</code> do Postgres, endpoint <code>GET /health</code>.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">Onde você usou <code>class</code> que deveria ser <code>record</code> — e por quê.</span></div>
+        </div>
+        <div class="deep">
+          <h4>O modelo mental antes das features</h4>
+          <p>O C# moderno empurra você para <strong>expressar intenção com menos cerimônia</strong> e para <strong>imutabilidade por padrão</strong>. Isso não é gosto estético — é arquitetura. Tipos imutáveis são mais fáceis de raciocinar sob concorrência (M05), mais seguros de cachear (M07) e eliminam uma classe inteira de bugs. Cada feature abaixo existe para <em>reduzir o custo de fazer a coisa certa</em>.</p>
+
+          <h4>A decisão central: <code>record</code> vs <code>class</code> vs <code>struct</code></h4>
+          <p>O ponto não é sintaxe — é <strong>semântica de igualdade e identidade</strong>. <code>class</code> = igualdade por referência (identidade). <code>record</code> = reference type com igualdade estrutural gerada + <code>with</code>-expressions (valor). <code>struct</code> = value type, copiado por valor, sem alocação no heap na maioria dos casos.</p>
+          <table>
+            <thead><tr><th>No Palco, isso é…</th><th>Escolha</th><th>Por quê</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Entidade</strong> (Event, Order)</td><td><code>class</code></td><td>Tem identidade (o Id). Dois eventos com o mesmo nome não são o mesmo evento.</td></tr>
+              <tr><td><strong>Value Object</strong> (Money, DateRange)</td><td><code>record</code> / <code>readonly record struct</code></td><td>Igualdade estrutural é o comportamento correto. Imutável.</td></tr>
+              <tr><td><strong>DTO</strong> / contrato de API</td><td><code>record</code></td><td>Imutável, conciso, igualdade estrutural ajuda em testes.</td></tr>
+              <tr><td>Tipo minúsculo em hot path</td><td><code>readonly struct</code></td><td>Valor sem pressão no GC (M07). Cuidado com boxing e cópias.</td></tr>
+            </tbody>
+          </table>
+          <div class="trap"><b>Armadilha:</b> usar <code>record</code> para <b>entidade de domínio</b>. Quebra em dois lugares: a igualdade estrutural conflita com identidade, e o EF Core rastreia entidades por identidade e não se dá bem com a igualdade gerada. <b>Entidade = <code>class</code>, sempre.</b></div>
+
+          <h4>Features que você vai usar de verdade</h4>
+          <p>A keyword <code>field</code> (C# 14) dá um backing field automático dentro do acessor:</p>
+          <pre><code>public string Name
+{
+    get;
+    set =&gt; field = value?.Trim()
+        ?? throw new ArgumentNullException(nameof(value));
+}</code></pre>
+          <p><code>required</code> + <code>init</code> transformam invariantes de construção em erro de compilação; primary constructors cortam boilerplate de DI; collection expressions dão <code>[a, b]</code> e spread <code>[..outra]</code>; e nullable reference types (<code>string</code> vs <code>string?</code>) viram <strong>contrato de API</strong>, não warning.</p>
+
+          <h4>Roteiro de implementação</h4>
+          <p><strong>1.</strong> Scaffolding em 4 projetos (dependência flui só para dentro: <code>Api → Infrastructure → Application → Domain</code>):</p>
+          <pre><code>dotnet new sln -n Palco
+dotnet new classlib -n Palco.Domain         -o src/Palco.Domain         -f net10.0
+dotnet new classlib -n Palco.Application     -o src/Palco.Application     -f net10.0
+dotnet new classlib -n Palco.Infrastructure  -o src/Palco.Infrastructure  -f net10.0
+dotnet new web       -n Palco.Api            -o src/Palco.Api            -f net10.0
+# referências
+dotnet add src/Palco.Application    reference src/Palco.Domain
+dotnet add src/Palco.Infrastructure reference src/Palco.Application
+dotnet add src/Palco.Api            reference src/Palco.Application src/Palco.Infrastructure</code></pre>
+          <p><strong>2.</strong> Em todo <code>.csproj</code>: <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>, <code>&lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</code> e <code>&lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;</code> (quero que nullable mal resolvido quebre o build).</p>
+          <p><strong>3.</strong> <code>docker-compose.yml</code> com <code>postgres:17</code> (db/user/pw = <code>palco</code>), volume nomeado, porta 5432. Suba com <code>docker compose up -d</code>.</p>
+          <p><strong>4.</strong> Exponha <code>GET /health</code> no <code>Program.cs</code>. <strong>Mini-exercício:</strong> o payload (status + timestamp) você modela como <code>record</code> ou <code>class</code>? Decida e anote o porquê.</p>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14">Novidades do C# 14 <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record">Tipos record <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/choosing-between-class-and-struct">Escolhendo entre class e struct <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references">Nullable reference types <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/field">A keyword field <span class="host">learn.microsoft.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">C# 14</span><span class="tag">records</span><span class="tag">nullable</span><span class="tag">docker</span></div>
+      </div>
+    </article>
+
+    <!-- ============ M01 ============ -->
+    <article class="mod signature" data-id="m01">
+      <div class="mod-head">
+        <div class="code">M01</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Fundamentos de arquitetura <span class="badge">Núcleo</span></h3><p class="sub">O módulo mais denso — o coração das suas lacunas teóricas.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m01"><label for="c-m01" aria-label="Concluir M01">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val">Acoplamento vs coesão, <strong>inversão de dependência</strong>, Layered → Onion → <strong>Clean Architecture</strong>, e DDD tático (Entity, Value Object, Aggregate, invariantes).</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Modela o agregado <code>Event</code> (com <code>TicketType</code>, <code>Venue</code> como VOs) e define as fronteiras das 4 camadas.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">Em cada fronteira: "por que isso está no domínio e não na aplicação?".</span></div>
+        </div>
+        <div class="deep">
+          <h4>A regra de dependência</h4>
+          <p>Clean Architecture é uma frase só: <strong>as dependências apontam para dentro, em direção ao domínio</strong>. O domínio não conhece o EF Core, o ASP.NET nem o Postgres — ele define <em>interfaces</em> (ex.: <code>IEventRepository</code>) e a Infrastructure as <em>implementa</em>. Isso é <strong>inversão de dependência</strong> de verdade, não "eu registrei no container de DI". O teste mental: se você trocasse o Postgres por outro banco, quantos arquivos do <code>Palco.Domain</code> mudariam? Resposta certa: zero.</p>
+
+          <h4>Por que camadas, afinal</h4>
+          <p>Coesão alta (coisas que mudam juntas ficam juntas) e acoplamento baixo (mudar A não obriga mudar B). As camadas: <strong>Domain</strong> (regras e invariantes, sem dependências), <strong>Application</strong> (casos de uso, orquestra o domínio, define interfaces de saída), <strong>Infrastructure</strong> (EF Core, e-mail, filas — detalhes), <strong>Api</strong> (HTTP, o mundo externo). Onion e Clean são a mesma ideia; o nome muda, a regra de dependência não.</p>
+
+          <h4>DDD tático — o vocabulário</h4>
+          <ul>
+            <li><strong>Entity</strong>: tem identidade e ciclo de vida (<code>Event</code>, <code>Order</code>).</li>
+            <li><strong>Value Object</strong>: definido pelos seus valores, imutável, sem identidade (<code>Money</code>, <code>DateRange</code>, <code>Venue</code>).</li>
+            <li><strong>Aggregate</strong>: um cluster de objetos tratado como uma unidade; o <strong>Aggregate Root</strong> é a única porta de entrada e o guardião das <strong>invariantes</strong> (ex.: "não vender mais ingressos que a capacidade").</li>
+          </ul>
+          <pre><code>public sealed class Event            // Aggregate Root (class: tem identidade)
+{
+    private readonly List&lt;TicketType&gt; _ticketTypes = [];
+    public Guid Id { get; private set; }
+    public string Name { get; private set; }
+    public IReadOnlyList&lt;TicketType&gt; TicketTypes =&gt; _ticketTypes;
+
+    public void AddTicketType(string name, Money price, int quantity)
+    {
+        // invariante vive AQUI, não no service nem no controller
+        if (quantity &lt;= 0) throw new DomainException("Quantidade inválida.");
+        _ticketTypes.Add(new TicketType(name, price, quantity));
+    }
+}
+
+public readonly record struct Money(decimal Amount, string Currency); // Value Object</code></pre>
+          <div class="trap"><b>Armadilha:</b> deixar coleções públicas mutáveis (<code>public List&lt;T&gt;</code>). Isso permite adicionar itens <em>por fora</em> do root, furando as invariantes. Exponha <code>IReadOnlyList</code> e mute só por métodos do agregado.</div>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures">Arquiteturas web comuns (Clean) <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/">Padrões DDD &amp; CQRS <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/implement-value-objects">Implementando Value Objects <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/net-core-microservice-domain-model">Modelo de domínio e agregados <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://github.com/ardalis/CleanArchitecture">Template Clean Architecture (Ardalis) <span class="host">github.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">Clean Architecture</span><span class="tag">DDD</span><span class="tag">SOLID</span><span class="tag">aggregates</span></div>
+      </div>
+    </article>
+
+    <!-- ============ M02 ============ -->
+    <article class="mod" data-id="m02">
+      <div class="mod-head">
+        <div class="code">M02</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Design de API</h3><p class="sub">Contratos que servem bem o front-end.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m02"><label for="c-m02" aria-label="Concluir M02">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val">REST maduro vs pragmático, <strong>DTOs</strong>, validação, erros com <strong>ProblemDetails (RFC 9457)</strong>, versionamento, paginação, idempotência de requisição.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Endpoints de catálogo (listar/buscar eventos) com DTOs, validação e ProblemDetails.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">O contrato sob a ótica de quem consome no front.</span></div>
+        </div>
+        <div class="deep">
+          <h4>Minimal APIs vs Controllers</h4>
+          <p>Vamos de <strong>Minimal APIs</strong>: menos cerimônia, melhor performance e ótima integração com o resto do stack. Controllers ainda valem quando você precisa de convenções pesadas, filtros complexos por convenção ou um time grande acostumado ao padrão MVC. Para APIs REST enxutas servindo um front, Minimal ganha. Organize os endpoints em grupos (<code>MapGroup("/events")</code>) e extensões, não tudo no <code>Program.cs</code>.</p>
+
+          <h4>Nunca exponha entidades — sempre DTOs</h4>
+          <p>Retornar a entidade do domínio na resposta acopla seu contrato HTTP ao seu modelo interno: qualquer refatoração de domínio quebra clientes, e você vaza campos que não deveria (over-posting/over-fetching). DTOs (records) desacoplam, reduzem payload, simplificam versionamento e dão controle fino sobre o que entra e sai.</p>
+
+          <h4>Erros como contrato: ProblemDetails</h4>
+          <p>Padronize <em>todos</em> os erros no formato <strong>RFC 9457</strong> (<code>application/problem+json</code>: <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code>, <code>errors</code>). O front lida com uma única forma de erro, sempre. Use <code>AddProblemDetails()</code> + um exception handler global.</p>
+          <pre><code>var group = app.MapGroup("/events");
+group.MapGet("/{id:guid}", async (Guid id, IEventQueries q) =&gt;
+    await q.GetById(id) is { } dto
+        ? Results.Ok(dto)
+        : Results.Problem(statusCode: 404, title: "Evento não encontrado"));</code></pre>
+          <p>Complemente com <strong>validação</strong> (FluentValidation para regras ricas), <strong>paginação</strong> (nunca retorne listas ilimitadas) e <strong>versionamento</strong> desde o início (<code>/v1</code>), porque adicionar versão depois é caro.</p>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/overview">Minimal APIs — visão geral <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling">Tratamento de erros &amp; ProblemDetails <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457 — Problem Details <span class="host">rfc-editor.org</span></a></li>
+            <li><a href="https://docs.fluentvalidation.net/">FluentValidation <span class="host">fluentvalidation.net</span></a></li>
+            <li><a href="https://github.com/dotnet/aspnet-api-versioning">API Versioning <span class="host">github.com</span></a></li>
+            <li><a href="https://github.com/microsoft/api-guidelines">Microsoft REST API Guidelines <span class="host">github.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">Minimal APIs</span><span class="tag">ProblemDetails</span><span class="tag">DTOs</span><span class="tag">versioning</span></div>
+      </div>
+    </article>
+
+    <!-- ============ M03 ============ -->
+    <article class="mod" data-id="m03">
+      <div class="mod-head">
+        <div class="code">M03</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Persistência com EF Core</h3><p class="sub">Onde a maioria dos bugs de performance nasce.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m03"><label for="c-m03" aria-label="Concluir M03">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val">Debate <strong>Repository/UoW</strong>, mapear agregados, o custo de <code>IQueryable</code> abstraído errado, migrations, tracking vs no-tracking, caçar o <strong>N+1</strong>.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Mapeia os agregados, cria migrations, implementa as consultas de catálogo.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">Cada query — vamos olhar o SQL gerado.</span></div>
+        </div>
+        <div class="deep">
+          <h4>O DbContext já é um Unit of Work</h4>
+          <p>O <code>DbContext</code> <strong>é</strong> um Unit of Work (rastreia mudanças e comita tudo em um <code>SaveChanges</code>), e o <code>DbSet&lt;T&gt;</code> já é um repositório genérico. Envolver isso num <code>Repository&lt;T&gt;</code> genérico raramente agrega e frequentemente esconde o poder do LINQ. Quando um repositório <em>faz</em> sentido: expor <strong>intenções do domínio</strong> por agregado (<code>IEventRepository.GetWithTicketTypes(id)</code>), mantendo o domínio ignorante do EF. Reads de catálogo podem ir direto via uma camada de <em>queries</em> (M04).</p>
+
+          <h4>Tracking vs No-Tracking</h4>
+          <p>Consultas de <strong>leitura</strong> (listar eventos para o front) devem ser <code>AsNoTracking()</code>: sem snapshot de mudança, menos memória, mais rápido. Tracking só para quando você vai <strong>modificar</strong> e salvar. Esse é um dos ajustes de performance mais baratos que existem.</p>
+
+          <h4>O N+1 — o assassino silencioso</h4>
+          <p>Iterar uma lista e acessar uma navegação por item dispara uma query por item (1 + N). Resolva com <code>Include</code>/<code>ThenInclude</code> (ou projeção direta para DTO com <code>Select</code>, que só traz as colunas necessárias). <strong>Sempre olhe o SQL gerado</strong> — logging do EF ou <code>ToQueryString()</code>.</p>
+          <pre><code>// ❌ N+1 escondido            // ✅ projeção: 1 query, só o necessário
+var list = await db.Events
+    .AsNoTracking()
+    .Select(e =&gt; new EventListItemDto(
+        e.Id, e.Name, e.TicketTypes.Count))
+    .ToListAsync();</code></pre>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/ef/core/">Documentação do EF Core <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/ef/core/querying/tracking">Tracking vs No-Tracking <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/ef/core/querying/related-data/">Carregando dados relacionados (N+1) <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/">Migrations <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://www.npgsql.org/efcore/">Provider Npgsql para EF Core <span class="host">npgsql.org</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">EF Core 10</span><span class="tag">migrations</span><span class="tag">N+1</span><span class="tag">PostgreSQL</span></div>
+      </div>
+    </article>
+
+    <!-- ============ M04 ============ -->
+    <article class="mod" data-id="m04">
+      <div class="mod-head">
+        <div class="code">M04</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Domínio rico, CQRS e casos de uso</h3><p class="sub">Tirar a regra de negócio de dentro dos controllers.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m04"><label for="c-m04" aria-label="Concluir M04">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val">Modelo anêmico vs <strong>rich model</strong>, <strong>CQRS</strong> (o que é e o que não é), command/query handlers, MediatR, <strong>domain events</strong>.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Caso de uso "criar reserva" como command; separa reads (queries) de writes.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">Onde a regra de negócio vazou para o handler.</span></div>
+        </div>
+        <div class="deep">
+          <h4>Modelo anêmico vs rico</h4>
+          <p>Modelo <strong>anêmico</strong>: entidades são sacos de propriedades públicas e toda a regra vive em "services" gigantes. Funciona no CRUD, degrada rápido em domínios com invariantes. Modelo <strong>rico</strong>: a entidade protege seu próprio estado (como no M01) e o caso de uso apenas <em>orquestra</em>. A pergunta-guia: "esta regra é sobre <em>o quê</em> um Event pode ser (domínio) ou sobre <em>como</em> esta operação acontece (aplicação)?".</p>
+
+          <h4>CQRS — desmistificado</h4>
+          <p>CQRS é só isto: <strong>separar o caminho de leitura do caminho de escrita</strong>, porque eles têm necessidades opostas. Writes passam pelo domínio rico e suas invariantes; reads podem pular o domínio e projetar direto para DTOs otimizados. <strong>CQRS não exige</strong> dois bancos, event sourcing nem mensageria — isso é uma escolha separada. Comece com um banco só.</p>
+          <pre><code>public record CreateReservationCommand(Guid EventId, Guid TicketTypeId, int Qty);
+
+public class CreateReservationHandler(IEventRepository repo, IUnitOfWork uow)
+{
+    public async Task&lt;Result&lt;Guid&gt;&gt; Handle(CreateReservationCommand c, CancellationToken ct)
+    {
+        var ev = await repo.GetWithTicketTypes(c.EventId, ct);
+        if (ev is null) return Result.NotFound();
+        var reservationId = ev.Reserve(c.TicketTypeId, c.Qty); // regra no domínio
+        await uow.SaveChanges(ct);
+        return Result.Ok(reservationId);
+    }
+}</code></pre>
+          <p>MediatR popularizou esse pipeline (com behaviors para logging/validação), mas hoje há um debate saudável: para muitos casos, injetar o handler diretamente é mais simples e transparente. Vamos discutir os dois. <strong>Domain events</strong> deixam o agregado anunciar "algo aconteceu" (ex.: <code>ReservationCreated</code>) sem conhecer quem reage — a ponte para o M08.</p>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs">Padrão CQRS <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-events-design-implementation">Domain events — design <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://github.com/jbogard/MediatR">MediatR <span class="host">github.com</span></a></li>
+            <li><a href="https://www.jimmybogard.com/vertical-slice-architecture/">Vertical Slice Architecture <span class="host">jimmybogard.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">CQRS</span><span class="tag">domain events</span><span class="tag">use cases</span></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ATO II -->
+  <div class="act-head">
+    <span class="eyebrow">Ato II</span>
+    <h2>Os problemas difíceis</h2>
+    <p>Concorrência, segurança, performance e trabalho assíncrono. É aqui que separa quem escreve CRUD de quem projeta sistemas.</p>
+  </div>
+
+  <div class="acts">
+
+    <!-- ============ M05 ============ -->
+    <article class="mod signature" data-id="m05">
+      <div class="mod-head">
+        <div class="code">M05</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Concorrência e consistência <span class="badge">Assinatura</span></h3><p class="sub">Vender o mesmo assento duas vezes — o problema-guia do curso.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m05"><label for="c-m05" aria-label="Concluir M05">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val"><strong>Optimistic</strong> (rowversion) vs <strong>pessimistic locking</strong>, transações e isolamento, <strong>idempotência</strong> de checkout, <strong>reserva com TTL</strong>, <strong>Outbox Pattern</strong>.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Fluxo de reserva concorrente à prova de corrida + outbox.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">Simulamos concorrência e quebramos sua implementação juntos.</span></div>
+        </div>
+        <div class="deep">
+          <h4>A condição de corrida</h4>
+          <p>Dois compradores clicam "comprar o último ingresso" ao mesmo tempo. Ambos leem "1 disponível", ambos decrementam, ambos salvam: você vendeu dois. Esse é o problema mais difícil e mais educativo do backend, e o fio condutor do curso.</p>
+
+          <h4>Otimista vs pessimista</h4>
+          <p><strong>Optimistic concurrency</strong>: uma coluna de versão (<code>xmin</code> no Postgres, ou <code>rowversion</code>). No <code>SaveChanges</code>, o EF confere se a versão mudou; se mudou, lança <code>DbUpdateConcurrencyException</code> e você reprocessa. Ótimo quando conflitos são raros. <strong>Pessimistic locking</strong> (<code>SELECT ... FOR UPDATE</code>): trava a linha até o commit. Melhor sob contenção alta (o flash sale do capstone), ao custo de throughput. Não existe bala de prata — o critério é a taxa de conflito.</p>
+
+          <h4>Idempotência e reserva com TTL</h4>
+          <p>O comprador clica duas vezes, a rede repete o POST — <strong>idempotência</strong> (uma <code>Idempotency-Key</code> por requisição) garante que a cobrança aconteça uma vez só. E como ninguém compra instantaneamente, uma <strong>reserva com TTL</strong> segura o assento por alguns minutos e o libera se o pagamento não fechar (o worker do M08 expira as vencidas).</p>
+
+          <h4>Outbox: não perca eventos</h4>
+          <p>Você salvou a reserva <em>e</em> precisa publicar <code>ReservationCreated</code>. Se salvar no banco e publicar na fila forem dois passos separados, um pode falhar e você fica inconsistente. O <strong>Outbox Pattern</strong> grava o evento numa tabela <em>na mesma transação</em> do dado; um processo separado lê a tabela e publica. Atomicidade garantida.</p>
+          <pre><code>// mesma transação: dado + evento
+await using var tx = await db.Database.BeginTransactionAsync(ct);
+ev.Reserve(ticketTypeId, qty);
+db.OutboxMessages.Add(OutboxMessage.From(new ReservationCreated(...)));
+await db.SaveChangesAsync(ct);   // rowversion valida a concorrência aqui
+await tx.CommitAsync(ct);</code></pre>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/ef/core/saving/concurrency">Concorrência otimista no EF Core <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/ef/core/saving/transactions">Transações no EF Core <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://microservices.io/patterns/data/transactional-outbox.html">Transactional Outbox <span class="host">microservices.io</span></a></li>
+            <li><a href="https://docs.stripe.com/api/idempotent_requests">Idempotência (Stripe API) <span class="host">stripe.com</span></a></li>
+            <li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">Níveis de isolamento (PostgreSQL) <span class="host">postgresql.org</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">concurrency</span><span class="tag">idempotência</span><span class="tag">outbox</span><span class="tag">transactions</span></div>
+      </div>
+    </article>
+
+    <!-- ============ M06 ============ -->
+    <article class="mod" data-id="m06">
+      <div class="mod-head">
+        <div class="code">M06</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Segurança</h3><p class="sub">Autenticar, autorizar e proteger dados de verdade.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m06"><label for="c-m06" aria-label="Concluir M06">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val"><strong>AuthN vs AuthZ</strong>, JWT vs cookies, <strong>OAuth2/OIDC</strong>, role vs <strong>policy/claim-based</strong>, <strong>OWASP Top 10</strong>, secrets, Data Protection, hashing, PII.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Autenticação + autorização por policy (comprador/organizador/admin), segredos fora do código.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">Eu tento "furar" a sua autorização.</span></div>
+        </div>
+        <div class="deep">
+          <h4>Os dois conceitos que todo mundo confunde</h4>
+          <p><strong>Authentication (AuthN)</strong> = "quem é você?". <strong>Authorization (AuthZ)</strong> = "o que você pode fazer?". São camadas separadas: você autentica uma vez e autoriza em cada operação. No Palco, um comprador autenticado <em>não</em> pode editar o evento de outro organizador — isso é AuthZ, e <strong>Broken Access Control é o item nº 1 do OWASP Top 10</strong>.</p>
+
+          <h4>JWT vs cookies, OAuth2/OIDC</h4>
+          <p>Cookies (com <code>HttpOnly</code>/<code>Secure</code>/<code>SameSite</code>) são ótimos para apps web same-site; <strong>JWT</strong> brilha para APIs consumidas por SPAs/mobile e entre serviços. Não invente autenticação: use <strong>OAuth2/OIDC</strong> (um Identity Provider) — <em>OAuth2 é autorização, OIDC é a camada de identidade em cima dele</em>.</p>
+
+          <h4>Autorização baseada em policy</h4>
+          <p>Evite espalhar <code>[Authorize(Roles="Admin")]</code>. Prefira <strong>policies</strong> baseadas em claims/requisitos — mais expressivas e testáveis (ex.: policy <code>CanManageEvent</code> que confere se o usuário é o dono do evento).</p>
+          <pre><code>builder.Services.AddAuthorization(o =&gt;
+    o.AddPolicy("CanManageEvent", p =&gt;
+        p.RequireAuthenticatedUser()
+         .AddRequirements(new EventOwnerRequirement())));
+
+group.MapPut("/{id:guid}", UpdateEvent).RequireAuthorization("CanManageEvent");</code></pre>
+
+          <h4>Segredos e dados</h4>
+          <p>Segredos <strong>nunca</strong> no código ou no <code>appsettings</code> versionado — use <em>user-secrets</em> em dev e um cofre em produção. Senhas: sempre com hashing forte (nunca reversível). PII (dados pessoais) minimizada e protegida; use a API de <strong>Data Protection</strong> para dados sensíveis em repouso.</p>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/security/">Segurança no ASP.NET Core <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/security/authorization/policies">Autorização baseada em policy <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://owasp.org/www-project-top-ten/">OWASP Top 10 <span class="host">owasp.org</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/introduction">Data Protection <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://openid.net/developers/how-connect-works/">Como o OpenID Connect funciona <span class="host">openid.net</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets">Armazenamento seguro de segredos <span class="host">learn.microsoft.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">OAuth2/OIDC</span><span class="tag">OWASP</span><span class="tag">policies</span><span class="tag">Data Protection</span></div>
+      </div>
+    </article>
+
+    <!-- ============ M07 ============ -->
+    <article class="mod" data-id="m07">
+      <div class="mod-head">
+        <div class="code">M07</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Performance</h3><p class="sub">Medir antes de otimizar — otimização sem medição é chute.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m07"><label for="c-m07" aria-label="Concluir M07">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val"><code>async/await</code> correto, alocações e GC, <code>Span&lt;T&gt;</code>, cache com <strong>HybridCache</strong>, compressão, projeção, <strong>BenchmarkDotNet</strong> e profiling.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Cacheia o catálogo e faz um benchmark real de um endpoint quente.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">Interpretamos os números juntos.</span></div>
+        </div>
+        <div class="deep">
+          <h4>async/await de verdade</h4>
+          <p><code>async</code> não deixa o código "mais rápido" — ele libera a thread enquanto espera I/O, aumentando o <em>throughput</em>. Os pecados capitais: <strong>bloquear código async</strong> (<code>.Result</code>/<code>.Wait()</code> → deadlocks e thread pool starvation), <code>async void</code> (exceções somem) e não propagar <code>CancellationToken</code>. Sob carga, um único <code>.Result</code> num caminho quente derruba a aplicação inteira.</p>
+
+          <h4>Alocações, GC e Span</h4>
+          <p>Cada objeto alocado é trabalho futuro para o Garbage Collector. Em hot paths, reduza alocações: <code>Span&lt;T&gt;</code>/<code>ReadOnlySpan&lt;T&gt;</code> para fatiar arrays/strings sem copiar, <code>StringBuilder</code> em vez de concatenação em loop, e cuidado com LINQ excessivo em caminhos ultra-quentes. <strong>Mas</strong>: só faça isso onde a medição provar que importa.</p>
+
+          <h4>Cache com HybridCache</h4>
+          <p>O catálogo do Palco é lido milhares de vezes e muda pouco — caso clássico de cache. O <strong>HybridCache</strong> (novo no .NET 9/10) combina cache em memória (L1) e distribuído (L2) com uma API só, e resolve <em>cache stampede</em> (quando o cache expira e mil requisições vão ao banco ao mesmo tempo).</p>
+          <pre><code>app.MapGet("/events/{id:guid}", async (Guid id, HybridCache cache, IEventQueries q, CancellationToken ct) =&gt;
+    await cache.GetOrCreateAsync($"event:{id}",
+        async token =&gt; await q.GetById(id, token), cancellationToken: ct));</code></pre>
+
+          <h4>Meça, não chute</h4>
+          <p>Use <strong>BenchmarkDotNet</strong> para microbenchmarks confiáveis (ele cuida de warmup, iterações, estatística) e <code>dotnet-trace</code>/<code>dotnet-counters</code> para profiling em execução. A regra do módulo: <em>nenhuma otimização sem um número antes e outro depois</em>.</p>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/performance/performance-best-practices">Boas práticas de performance <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/performance/caching/hybrid">HybridCache <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://benchmarkdotnet.org/">BenchmarkDotNet <span class="host">benchmarkdotnet.org</span></a></li>
+            <li><a href="https://github.com/davidfowl/AspNetCoreDiagnosticScenarios/blob/master/AsyncGuidance.md">Async Guidance (David Fowler) <span class="host">github.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/">Memory e Span&lt;T&gt; <span class="host">learn.microsoft.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">HybridCache</span><span class="tag">BenchmarkDotNet</span><span class="tag">Span&lt;T&gt;</span><span class="tag">GC</span></div>
+      </div>
+    </article>
+
+    <!-- ============ M08 ============ -->
+    <article class="mod" data-id="m08">
+      <div class="mod-head">
+        <div class="code">M08</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Mensageria e trabalho em background</h3><p class="sub">O que acontece depois que a resposta HTTP já saiu.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m08"><label for="c-m08" aria-label="Concluir M08">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val"><code>BackgroundService</code>/<code>IHostedService</code>, filas, processamento assíncrono, <strong>resiliência</strong> (retry, circuit breaker), garantias de entrega, idempotência.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Worker que expira reservas e dispara notificações a partir do outbox.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">At-least-once vs exactly-once — e por que idempotência resolve.</span></div>
+        </div>
+        <div class="deep">
+          <h4>Nem tudo cabe no ciclo da requisição</h4>
+          <p>Enviar e-mail de confirmação, expirar reservas, publicar eventos do outbox — nada disso deve bloquear a resposta HTTP. Use <code>BackgroundService</code> (um <code>IHostedService</code> de longa duração) para esses processos. Para desacoplar produtor e consumidor <em>dentro</em> do processo, <code>System.Threading.Channels</code> é uma fila em memória excelente; entre processos, um broker (RabbitMQ, etc.).</p>
+
+          <h4>Garantias de entrega</h4>
+          <p>Sistemas distribuídos raramente entregam <em>exactly-once</em>; o realista é <strong>at-least-once</strong> — a mensagem <em>pode</em> chegar duas vezes. A resposta não é tentar impedir isso, e sim tornar o consumidor <strong>idempotente</strong> (processar a mesma mensagem duas vezes = mesmo efeito). Repare como idempotência volta — do M05 para cá é o mesmo princípio.</p>
+
+          <h4>Resiliência</h4>
+          <p>Toda chamada externa (gateway de pagamento, e-mail) <em>vai</em> falhar às vezes. Padrões: <strong>retry com backoff</strong> (tenta de novo, esperando mais a cada vez), <strong>circuit breaker</strong> (para de tentar quando o serviço está claramente fora, evitando piorar), e <strong>timeout</strong>. O <code>Microsoft.Extensions.Resilience</code> (construído sobre o Polly) entrega tudo isso via pipeline configurável.</p>
+          <pre><code>public class ReservationExpiryWorker(IServiceScopeFactory scopes) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            // liberar reservas com TTL vencido, publicar eventos do outbox...
+            await Task.Delay(TimeSpan.FromSeconds(30), ct);
+        }
+    }
+}</code></pre>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/workers">Worker Services / BackgroundService <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services">Hosted services <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/core/resilience/">Resiliência em .NET (Polly) <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/channels">System.Threading.Channels <span class="host">learn.microsoft.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">BackgroundService</span><span class="tag">resilience</span><span class="tag">queues</span></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ATO III -->
+  <div class="act-head">
+    <span class="eyebrow">Ato III</span>
+    <h2>Qualidade e entrega</h2>
+    <p>Enxergar o sistema rodando, garantir que ele não regride e colocá-lo em produção com confiança.</p>
+  </div>
+
+  <div class="acts">
+
+    <!-- ============ M09 ============ -->
+    <article class="mod" data-id="m09">
+      <div class="mod-head">
+        <div class="code">M09</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Observabilidade</h3><p class="sub">Você não conserta o que não consegue ver.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m09"><label for="c-m09" aria-label="Concluir M09">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val">Logging estruturado, <strong>OpenTelemetry</strong> (traces, metrics, logs), correlação de requisições, health checks.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Instrumenta o fluxo de checkout ponta a ponta.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">Lemos juntos o trace de um checkout lento.</span></div>
+        </div>
+        <div class="deep">
+          <h4>Os três pilares</h4>
+          <p><strong>Logs</strong> (o que aconteceu), <strong>metrics</strong> (quantos/quão rápido, agregado) e <strong>traces</strong> (a jornada de uma requisição atravessando componentes). Juntos respondem "por que este checkout demorou 4s?". Logging <strong>estruturado</strong> (campos, não string interpolada) é o que torna logs pesquisáveis: <code>logger.LogInformation("Reserva {ReservationId} criada para {EventId}", id, eventId)</code>.</p>
+
+          <h4>OpenTelemetry: o padrão</h4>
+          <p><strong>OpenTelemetry (OTel)</strong> é o padrão vendor-neutral para instrumentação. Você instrumenta uma vez e exporta para qualquer backend (Jaeger, Prometheus, Grafana, Application Insights...). O .NET tem suporte de primeira classe: <code>Activity</code> para traces e <code>Meter</code> para métricas customizadas. Correlação por <em>trace id</em> costura tudo — do request HTTP até a query no banco.</p>
+
+          <h4>Health checks</h4>
+          <p>Endpoints de saúde (<code>/health/live</code> e <code>/health/ready</code>) dizem ao orquestrador se a app está viva e pronta (ex.: consegue falar com o Postgres). É o que evolui o <code>GET /health</code> ingênuo do M00 para algo de produção.</p>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel">Observabilidade com OpenTelemetry <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://opentelemetry.io/docs/languages/net/">OpenTelemetry .NET <span class="host">opentelemetry.io</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks">Health checks <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/logging">Logging em .NET <span class="host">learn.microsoft.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">OpenTelemetry</span><span class="tag">structured logs</span><span class="tag">health checks</span></div>
+      </div>
+    </article>
+
+    <!-- ============ M10 ============ -->
+    <article class="mod" data-id="m10">
+      <div class="mod-head">
+        <div class="code">M10</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Estratégia de testes</h3><p class="sub">Cobertura útil vs cobertura teatral.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m10"><label for="c-m10" aria-label="Concluir M10">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val">Pirâmide de testes, unit de domínio, <strong>integration com Testcontainers</strong>, testes de arquitetura, o que <em>não</em> testar.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Testes de domínio + integração do checkout + um teste de arquitetura.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">Onde os testes dão falsa sensação de segurança.</span></div>
+        </div>
+        <div class="deep">
+          <h4>A pirâmide</h4>
+          <p>Muitos testes de <strong>unidade</strong> (rápidos, isolam a lógica de domínio — e como suas invariantes vivem em entidades, testá-las é trivial e não precisa de infra), alguns de <strong>integração</strong> (a app real contra um banco real) e poucos <strong>end-to-end</strong>. Inverter a pirâmide (muitos E2E lentos) deixa a suíte frágil e lenta.</p>
+
+          <h4>Integração com Testcontainers</h4>
+          <p>Mockar o banco em testes de integração é auto-engano — você testa o mock, não o Postgres. <strong>Testcontainers</strong> sobe um Postgres real e descartável em Docker para cada suíte, dando fidelidade sem estado compartilhado. Combine com <code>WebApplicationFactory</code> para exercitar a API de verdade.</p>
+
+          <h4>Testes de arquitetura</h4>
+          <p>Um tipo subestimado: testes que <strong>garantem que as regras do M01 não sejam violadas</strong> — ex.: "nenhum tipo em <code>Palco.Domain</code> pode referenciar <code>Microsoft.EntityFrameworkCore</code>". Ferramentas como <strong>NetArchTest</strong> transformam sua arquitetura em asserção executável no CI.</p>
+          <pre><code>[Fact]
+public void Domain_nao_depende_de_infraestrutura()
+{
+    var result = Types.InAssembly(typeof(Event).Assembly)
+        .Should().NotHaveDependencyOn("Microsoft.EntityFrameworkCore")
+        .GetResult();
+    Assert.True(result.IsSuccessful, string.Join(", ", result.FailingTypeNames ?? []));
+}</code></pre>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/core/testing/">Testes em .NET <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests">Testes de integração (ASP.NET Core) <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://dotnet.testcontainers.org/">Testcontainers for .NET <span class="host">testcontainers.org</span></a></li>
+            <li><a href="https://xunit.net/">xUnit <span class="host">xunit.net</span></a></li>
+            <li><a href="https://github.com/BenMorris/NetArchTest">NetArchTest <span class="host">github.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">xUnit</span><span class="tag">Testcontainers</span><span class="tag">architecture tests</span></div>
+      </div>
+    </article>
+
+    <!-- ============ M11 ============ -->
+    <article class="mod" data-id="m11">
+      <div class="mod-head">
+        <div class="code">M11</div>
+        <button class="head-main" aria-expanded="false"><span class="head-text"><h3>Empacotamento e entrega</h3><p class="sub">Do "roda na minha máquina" ao cloud-native.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="check"><input type="checkbox" id="c-m11"><label for="c-m11" aria-label="Concluir M11">✓</label><span class="cap">Feito</span></div>
+      </div>
+      <div class="mod-body" hidden>
+        <div class="rows">
+          <div class="row theory"><span class="lbl">Teoria</span><span class="val">Configuração por ambiente, containers, <strong>Native AOT</strong> e trimming (quando vale, quando quebra), deploy cloud-native.</span></div>
+          <div class="row"><span class="lbl">Implementa</span><span class="val">Dockerfile de produção e configuração por ambiente.</span></div>
+          <div class="row"><span class="lbl">Discutimos</span><span class="val">O que muda ao ir para produção real.</span></div>
+        </div>
+        <div class="deep">
+          <h4>Configuração por ambiente</h4>
+          <p>O mesmo binário roda em dev, staging e prod; o que muda é a <strong>configuração</strong>, injetada por ambiente (variáveis de ambiente, cofre de segredos), não recompilada. A hierarquia do <code>IConfiguration</code> (<code>appsettings.json</code> → <code>appsettings.{Environment}.json</code> → env vars → secrets) já faz isso; segredos ficam fora do repositório (retomando o M06).</p>
+
+          <h4>Containers</h4>
+          <p>Um <code>Dockerfile</code> multi-stage (build em uma imagem SDK, runtime numa imagem enxuta) gera artefatos pequenos e reproduzíveis. É o formato de entrega cloud-native padrão.</p>
+
+          <h4>Native AOT: quando vale (e quando quebra)</h4>
+          <p><strong>Native AOT</strong> compila para binário nativo: startup quase instantâneo e footprint de memória menor — ótimo para microsserviços e serverless que escalam do zero. O custo: <strong>sem reflection dinâmico</strong> e trimming agressivo, então libs que dependem de reflection podem quebrar. É uma decisão consciente por serviço, não um "liga em tudo". Vamos discutir onde no Palco faz sentido.</p>
+
+          <h4>Aprofunde</h4>
+          <ul class="links">
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/">Native AOT — deployment <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/native-aot">ASP.NET Core &amp; Native AOT <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/core/docker/build-container">Containerizar um app .NET <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/">Configuração <span class="host">learn.microsoft.com</span></a></li>
+            <li><a href="https://learn.microsoft.com/en-us/dotnet/aspire/">.NET Aspire <span class="host">learn.microsoft.com</span></a></li>
+          </ul>
+        </div>
+        <div class="tags"><span class="tag">Docker</span><span class="tag">Native AOT</span><span class="tag">config</span></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- FINALE -->
+  <div class="finale" data-id="cap">
+    <div class="inner">
+      <div>
+        <span class="eyebrow">Finale · Capstone</span>
+        <h3>Flash sale</h3>
+        <p>Um evento concorrido entra à venda: milhares de requisições simultâneas por assentos limitados. Você junta tudo — concorrência (M05), cache (M07), segurança (M06) e observabilidade (M09) — a gente roda um load test e analisa exatamente onde o sistema quebra.</p>
+        <ul class="links">
+          <li><a href="https://grafana.com/docs/k6/latest/">k6 — load testing <span class="host">grafana.com</span></a></li>
+          <li><a href="https://github.com/codesenberg/bombardier">bombardier — HTTP benchmark <span class="host">github.com</span></a></li>
+        </ul>
+      </div>
+      <div class="check"><input type="checkbox" id="c-cap"><label for="c-cap" aria-label="Concluir Capstone">✓</label><span class="cap">Concluído</span></div>
+    </div>
+  </div>
+
+  <footer>
+    <div>Currículo vivo — ajustamos os módulos conforme avançamos. Ritmo escolhido: <b>profundo e teórico</b>.</div>
+    <div class="src">
+      Fontes de referência (nov/2025–2026):<br>
+      · <a href="https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14">What's new in C# 14 — Microsoft Learn</a><br>
+      · <a href="https://www.techieclues.com/articles/aspnet-core-web-api-best-practices-dotnet-10">ASP.NET Core Web API Best Practices in .NET 10</a><br>
+      · <a href="https://www.syncfusion.com/blogs/post/performance-tuning-in-aspnetcore-2026">ASP.NET Core Performance Tuning in 2026 — Syncfusion</a><br>
+      · <a href="https://www.theregister.com/2025/11/12/net_10_c_14_visual/">.NET 10 LTS ships — The Register</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  (function(){
+    var KEY = "palco-progress-v1";
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox]'));
+    var fill = document.getElementById('fill');
+    var pct = document.getElementById('pct');
+    var total = boxes.length;
+
+    function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+    function save(state){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+    function paint(){
+      var done = 0;
+      boxes.forEach(function(b){
+        if(b.checked) done++;
+        var mod = b.closest('.mod') || b.closest('.finale');
+        if(mod) mod.classList.toggle('done', b.checked);
+      });
+      var ratio = total ? done/total : 0;
+      fill.style.width = (ratio*100) + '%';
+      pct.textContent = done + ' / ' + total;
+    }
+    var state = load();
+    boxes.forEach(function(b){
+      var id = b.id.replace('c-','');
+      if(state[id]) b.checked = true;
+      b.addEventListener('change', function(){ state[id] = b.checked; save(state); paint(); });
+    });
+    paint();
+
+    // expand / collapse per module
+    function setOpen(mod, open){
+      var btn = mod.querySelector('.head-main');
+      var body = mod.querySelector('.mod-body');
+      if(!btn || !body) return;
+      mod.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      body.hidden = !open;
+    }
+    var mods = Array.prototype.slice.call(document.querySelectorAll('.mod'));
+    mods.forEach(function(mod){
+      var btn = mod.querySelector('.head-main');
+      if(btn) btn.addEventListener('click', function(){ setOpen(mod, mod.querySelector('.mod-body').hidden); });
+    });
+
+    // expand all toggle
+    var allBtn = document.getElementById('toggle-all');
+    var expanded = false;
+    allBtn.addEventListener('click', function(){
+      expanded = !expanded;
+      mods.forEach(function(mod){ setOpen(mod, expanded); });
+      allBtn.textContent = expanded ? '⤡ Recolher tudo' : '⤢ Expandir tudo';
+    });
+
+    // theme toggle: unstamped -> light -> dark -> unstamped
+    var root = document.documentElement;
+    var TKEY = "palco-theme";
+    try { var saved = localStorage.getItem(TKEY); if(saved) root.setAttribute('data-theme', saved); } catch(e){}
+    document.getElementById('theme').addEventListener('click', function(){
+      var cur = root.getAttribute('data-theme');
+      var next = cur === 'light' ? 'dark' : (cur === 'dark' ? '' : 'light');
+      if(next){ root.setAttribute('data-theme', next); try{localStorage.setItem(TKEY,next);}catch(e){} }
+      else { root.removeAttribute('data-theme'); try{localStorage.removeItem(TKEY);}catch(e){} }
+    });
+  })();
+</script>

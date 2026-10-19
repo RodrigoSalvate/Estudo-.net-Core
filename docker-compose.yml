@@ -1,0 +1,14 @@
+services:
+  palco-db:
+    image: postgres:17
+    container_name: palco-db
+    environment:
+      POSTGRES_DB: palco
+      POSTGRES_USER: palco
+      POSTGRES_PASSWORD: palco_dev_pw
+    ports:
+      - "5432:5432"
+    volumes:
+      - palco-pgdata:/var/lib/postgresql/data
+volumes:
+  palco-pgdata:

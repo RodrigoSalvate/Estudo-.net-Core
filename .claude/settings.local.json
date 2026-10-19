@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(docker version *)",
+      "PowerShell(dotnet test tests/Palco.Domain.Tests --nologo)",
+      "PowerShell(New-Item -ItemType Directory -Force -Path \".config\")",
+      "PowerShell(Move-Item -Path \"dotnet-tools.json\" -Destination \".config/dotnet-tools.json\" -Force)",
+      "PowerShell(dotnet test tests/Palco.Domain.Tests --nologo 2>&1)",
+      "PowerShell(Move-Item \"src/Palco.Application/EventAggregate\" \"src/Palco.Application/Events\")",
+      "PowerShell(Move-Item \"src/Palco.Infrastructure/EventAggregate\" \"src/Palco.Infrastructure/Events\")",
+      "PowerShell(Move-Item \"src/Palco.Api/EventAggregate\" \"src/Palco.Api/Events\")"
+    ]
+  }
+}
