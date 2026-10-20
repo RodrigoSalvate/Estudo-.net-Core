@@ -1,17 +1,11 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.EntityFrameworkCore;
 using Palco.Api.Events;
 using Palco.Api.Events.Validations;
 using Palco.Api.ExceptionHandlers;
 using Palco.Api.HealthCheck;
-using Palco.Application.Events.Repository;
 using Palco.Application.Extensions;
-using Palco.Application.UoW;
-using Palco.Infrastructure.Context;
-using Palco.Infrastructure.Events.Repository;
-using Palco.Infrastructure.Seeding;
-using Palco.Infrastructure.UoW;
+using Palco.Infrastructure.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,25 +15,13 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateEventValidator>();
 
-builder.Services.AddScoped<IEventRepository, EventRepository>();
-builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
 builder.Services.AddApplication();
-
-builder.Services.AddDbContext<AppDbContext>(option =>
-    option.UseNpgsql(builder.Configuration.GetConnectionString("Palco"))
-);
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
-// Dev convenience: apply pending migrations and seed sample data on startup.
-// In production, migrations are a separate deploy step (see M11).
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.MigrateAsync();
-    await DataSeeder.SeedAsync(db);
-}
+// Schema and seed are NOT applied on startup: run `dotnet ef database update`
+// (it applies the migrations and triggers UseSeeding). See M11 for the deploy step.
 
 app.UseExceptionHandler();
 

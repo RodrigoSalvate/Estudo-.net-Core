@@ -12,6 +12,7 @@ public static class DependencyInjection
         services.AddScoped<CreateEventCommandHandler>();
         services.AddScoped<UpdateEventCommandHandler>();
         services.AddScoped<DeleteEventCommandHandler>();
+        services.AddScoped<CreateTicketTypeCommandHandler>();
         services.AddScoped<GetEventQueryHandler>();
         services.AddScoped<ListEventsQueryHandler>();
 

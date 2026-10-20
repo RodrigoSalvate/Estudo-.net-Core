@@ -12,7 +12,7 @@ public sealed class GetEventQueryHandler(IEventRepository repository)
 {
     public async Task<Result<EventResponse>> Handle(GetEventQuery query, CancellationToken ct)
     {
-        var ev = await repository.GetByIdAsync(query.Id, ct);
+        var ev = await repository.GetByIdReadOnlyAsync(query.Id, ct);
         if (ev is null)
         {
             return Result.Failure<EventResponse>(EventErrors.EventNotFound);

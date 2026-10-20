@@ -12,14 +12,7 @@ public static class EventResponseMapping
             e.DateRange.Start,
             e.DateRange.End,
             e.Venue.Name,
-            e.TicketTypes.Select(t => new TicketTypeResponse(
-                    t.Id,
-                    t.Name,
-                    t.Price.Amount,
-                    t.Price.Currency,
-                    t.AvailableQuantity
-                ))
-                .ToList()
+            e.TicketTypes.Select(t => t.ToResponse()).ToList()
         );
 
     public static EventSummaryResponse ToSummaryResponse(this Event e) =>
